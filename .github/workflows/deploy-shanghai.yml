@@ -1,0 +1,42 @@
+name: deploy-shanghai-static
+
+# 纯静态站：不构建、不跑 Docker。上海 self-hosted runner 拉代码后直接 rsync 到宝塔站点目录，nginx 直接读文件。
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 要部署的分支、commit 或 tag（留空使用当前选择的 ref）
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-shanghai-static
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on:
+      - self-hosted
+      - linux
+      - shanghai
+    timeout-minutes: 10
+    env:
+      # 宝塔站点根目录。宝塔建站时把"根目录"指到这里；要换目录就在仓库 Variables 里设 SITE_DIR。
+      SITE_DIR: ${{ vars.SITE_DIR || '/www/wwwroot/jiheshi-group-site' }}
+      # 站点域名（仓库 Variables）。设了才做上线自检：在服务器本机按域名请求首页，确认 nginx 读的就是刚同步的文件。
+      SITE_HOST: ${{ vars.SITE_HOST }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Sync static files to site dir
+        run: bash .github/scripts/deploy-static.sh

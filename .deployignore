@@ -1,0 +1,14 @@
+# 不发布到服务器的文件，rsync --exclude-from 语法。
+# rsync 的 exclude 同时会保护服务器上的同名文件不被 --delete 删掉。
+.git/
+.github/
+.gitignore
+.gitattributes
+.deployignore
+.DS_Store
+*.md
+.taskmaster/
+.claude/
+.vscode/
+.idea/
+.nojekyll
