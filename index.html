@@ -30,19 +30,41 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <style>
 .nav{position:sticky;top:0;z-index:30;background:rgba(63,7,16,.94);color:var(--cream);border-bottom:1px solid rgba(231,198,90,.28)}
 .nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
-.brand{text-decoration:none;display:flex;align-items:baseline;gap:12px}
+.brand{text-decoration:none;display:flex;align-items:baseline;gap:12px;flex-shrink:0;white-space:nowrap}
 .brand b{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.12em}
 .brand span{font-family:var(--latin);font-size:14px;letter-spacing:.3em;color:var(--gold)}
 .nav nav{display:flex;gap:26px;margin-left:auto;overflow-x:auto;white-space:nowrap;font-size:15px;letter-spacing:.06em}
 .nav nav a{text-decoration:none;opacity:.82;padding:6px 0;border-bottom:1px solid transparent;transition:opacity .2s,border-color .2s}
 .nav nav a:hover,.nav nav a.on{opacity:1;border-color:var(--gold)}
-@media(max-width:640px){.brand span{display:none}.nav nav{gap:18px}}
+.menu-btn{display:none;width:44px;height:44px;margin:0 -10px 0 auto;padding:0;border:0;background:none;color:var(--cream);cursor:pointer;align-items:center;justify-content:center}
+.menu-btn i,.menu-btn i::before,.menu-btn i::after{display:block;width:22px;height:2px;background:currentColor}
+.menu-btn i{position:relative;transition:background .2s}
+.menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;transition:transform .3s}
+.menu-btn i::before{top:-7px}.menu-btn i::after{top:7px}
+.nav.open .menu-btn i{background:transparent}
+.nav.open .menu-btn i::before{transform:translateY(7px) rotate(45deg)}
+.nav.open .menu-btn i::after{transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:860px){
+  .nav .wrap{height:60px}
+  .menu-btn{display:inline-flex}
+  /* 手机端：右侧收成菜单图标，点开后从导航下方展开，下方半透明遮罩点击即关闭 */
+  .nav nav{position:fixed;top:61px;left:0;right:0;bottom:0;margin:0;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;background:rgba(20,2,6,.6);font-size:17px;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s linear .3s}
+  .nav.open nav{visibility:visible;opacity:1;transition:opacity .3s}
+  .nav nav a{flex-shrink:0;display:flex;justify-content:space-between;align-items:baseline;padding:16px 28px;opacity:1;color:rgba(246,239,230,.88);background:var(--deep);border-bottom:1px solid rgba(231,198,90,.16);transform:translateY(-12px);transition:transform .35s cubic-bezier(.2,.7,.2,1),color .2s}
+  .nav.open nav a{transform:none}
+  .nav nav a::after{content:attr(data-en);font-family:var(--latin);font-size:13px;letter-spacing:.28em;color:var(--gold);opacity:.75}
+  .nav nav a:hover,.nav nav a.on{color:var(--gold);border-bottom-color:rgba(231,198,90,.16)}
+  .nav nav a.on{box-shadow:inset 3px 0 0 var(--gold)}
+  html.menu-open{overflow:hidden}
+}
+@media(max-width:640px){.brand span{display:none}.brand b{font-size:20px}}
 </style>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#home"><b>集合石集团</b><span>JIHESHI GROUP</span></a>
-    <nav aria-label="主导航">
-      <a href="#home" data-nav="home">首页</a><a href="#about" data-nav="about">关于集合石</a><a href="#park">乐园</a><a href="#wenlv">文旅</a><a href="#tech">科技</a><a href="#device">装置</a><a href="#contact">联系</a>
+    <button class="menu-btn" type="button" aria-controls="mainnav" aria-expanded="false" aria-label="打开菜单"><i></i></button>
+    <nav id="mainnav" aria-label="主导航">
+      <a href="#home" data-nav="home" data-en="HOME">首页</a><a href="#about" data-nav="about" data-en="ABOUT">关于集合石</a><a href="#park" data-en="PARK">乐园</a><a href="#wenlv" data-en="THEATRE">文旅</a><a href="#tech" data-en="AI TECH">科技</a><a href="#device" data-en="MACHINES">装置</a><a href="#contact" data-en="CONTACT">联系</a>
     </nav>
   </div>
 </header>
@@ -61,7 +83,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero .say{font-family:var(--display);font-weight:500;font-size:clamp(20px,2.4vw,28px);letter-spacing:.2em;padding-left:.2em}
 .hero .lm{font-family:var(--latin);font-size:20px;letter-spacing:.42em;color:var(--gold);margin-top:10px;padding-left:.42em}
-.hero .pos{max-width:34em;margin:26px auto 0;color:#E6C3BE;font-size:16px}
+.hero .pos{max-width:34em;margin:26px auto 0;color:#E6C3BE;font-size:16px;text-wrap:balance}
 </style>
 <section class="hero">
   <img class="bg" src="img/curtain.jpg" alt="">
@@ -95,7 +117,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .g-tech{background:linear-gradient(160deg,#1639C8,#051457)}.g-tech .grid{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/44px 100%}
 .g-dev{background:#1b0a0d}.gate video.im{filter:saturate(.85) brightness(.75)}.gate:hover video.im{filter:saturate(1) brightness(.95)}
 .g-tech::after{background:linear-gradient(0deg,rgba(4,10,40,.9) 0,transparent 60%)}
-@media(max-width:860px){.gates{flex-direction:column;height:auto}.gate{min-height:240px}.gate:hover{flex:1}.gate .more{max-height:none;opacity:1}}
+/* 触屏没有悬停：简介与入口常显 */
+@media(hover:none){.gate .more{max-height:none;opacity:1}}
+/* 窄屏改为纵向卡片：文字回到文档流，卡片高度随内容撑开，不再从顶部被裁掉 */
+@media(max-width:860px){
+  .gates{flex-direction:column;height:auto}
+  .gate,.gate:hover,.gate:focus-visible{flex:none}
+  .gate{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(360px,100vw,480px)}
+  .gate::after{background:linear-gradient(0deg,rgba(40,4,10,.95) 0,rgba(40,4,10,.7) 45%,rgba(40,4,10,.2) 100%)}
+  .g-tech::after{background:linear-gradient(0deg,rgba(4,10,40,.95) 0,rgba(4,10,40,.7) 45%,rgba(4,10,40,.2) 100%)}
+  .gate .t{position:relative;padding:28px 28px 32px}
+  .gate h2,.gate .sub{white-space:normal}
+  .gate .more{max-height:none;opacity:1}
+}
 </style>
 <section class="portal" aria-label="业务入口">
   <div class="gates">
@@ -521,6 +555,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer
     if(t&&h!=='home'&&h!=='about'){t.scrollIntoView();}else{window.scrollTo(0,0);}
   }
   window.addEventListener('hashchange',show);show();
+  var bar=document.querySelector('.nav'),menu=document.getElementById('mainnav'),btn=bar.querySelector('.menu-btn');
+  function setMenu(open){
+    bar.classList.toggle('open',open);
+    document.documentElement.classList.toggle('menu-open',open);
+    btn.setAttribute('aria-expanded',open);
+    btn.setAttribute('aria-label',open?'关闭菜单':'打开菜单');
+  }
+  btn.addEventListener('click',function(){setMenu(!bar.classList.contains('open'))});
+  menu.addEventListener('click',function(e){if(e.target===menu||e.target.closest('a'))setMenu(false)});
+  bar.querySelector('.brand').addEventListener('click',function(){setMenu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bar.classList.contains('open')){setMenu(false);btn.focus()}});
+  var wide=window.matchMedia('(min-width:861px)');
+  (wide.addEventListener?wide.addEventListener('change',function(){setMenu(false)}):wide.addListener(function(){setMenu(false)}));
   document.getElementById('copy').addEventListener('click',function(){
     var b=this,t=document.getElementById('mail').textContent;
     try{navigator.clipboard.writeText(t).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制邮箱'},1600)},function(){b.textContent='请手动复制'})}catch(e){b.textContent='请手动复制'}
