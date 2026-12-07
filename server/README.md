@@ -83,7 +83,9 @@ curl -s 'https://daily.superboxlink.com/api/wx/sign?url=https%3A%2F%2Fdaily.supe
 
 ## 在微信里验证
 
-在微信里打开 `https://www.superboxlink.com/?wxdebug=1`（另外两个站同理），会弹出 `config:ok` 和两个分享接口的 `ok`。去掉 `wxdebug` 后点右上角「…」分享，看卡片是否是定制的内容。
+在微信里打开 `https://www.superboxlink.com/?wxdebug=1`（其他站同理），会弹出 `config:ok` 和两个分享接口的 `ok`。
+
+再看卡片：去掉 `wxdebug`，在电脑 Chrome 里右键「为此页面创建二维码」，用手机微信扫码打开，点右上角「…」→「转发给朋友」→ 文件传输助手，应是带缩略图的卡片。**别从聊天里的文字链接点开测**：那样打开的网页，微信一定把转发降级成链接，接口返回 ok 也没用。电脑版微信不支持定制分享（`function not implement`）。
 
 AI 指挥官站要在 iPhone 和安卓上各测一次：先从首页点进一篇博客，再分享，确认没有 `invalid signature`，卡片也是那篇文章的标题。
 
@@ -96,5 +98,7 @@ AI 指挥官站要在 iPhone 和安卓上各测一次：先从首页点进一篇
 | 签名接口 502，日志里 `40164` | 服务器 IP 不在公众号 IP 白名单 |
 | 签名接口 502，日志里 `40125` / `40013` | AppSecret 或 AppID 填错 |
 | `config:invalid signature` | 页面地址和签名用的地址不一致；或 nginx / CDN 改写了地址 |
-| `config:invalid url domain` | 当前访问的域名不在 JS 接口安全域名里（例如不带 www 访问） |
+| `config:invalid url domain` | 当前访问的域名不在 JS 接口安全域名里（例如不带 www 访问）；或 `wx.env` 里的 AppID 不是配了安全域名的那个公众号 |
 | `the permission value is offline verifying` | 公众号没有分享接口权限（未认证），或不是在微信里打开 |
+| 接口都 ok，转发出去仍是一条链接 | 网页是从聊天里的文字链接打开的，微信对这种入口一律降级。改用扫码、服务号菜单或卡片打开 |
+| `updateTimelineShareData:function not implement` | 电脑版微信，不支持定制分享 |
