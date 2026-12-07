@@ -8,6 +8,7 @@
 | wenlv.superboxlink.com（文旅） | jiheshi-wenlv-site | `index.html` 末尾脚本的 `SHARE` | 本站 nginx 反代 |
 | index.superboxlink.com（AI 指挥官） | index-ai-manger | `app/wechat-share/WechatShare.tsx`，文案读各页 metadata | Next 转发到 www 站 |
 | daily.superboxlink.com（超级派对） | index-web | `assets/wx-share.js`，文案读各页 title / description | 本站 nginx 反代到 www 站 |
+| device.superboxlink.com（设备 · 月亮马戏团） | company-index | `index.html` 末尾脚本的 `SHARE` | 本站 nginx 反代 |
 
 - 页面端：只在微信里加载 JS-SDK，向本站的 `/api/wx/sign` 要签名。
 - 服务器分两台：www、wenlv、device 在同一台，签名服务就部署在这台；daily、index 在另一台，它们的 `/api/wx/` 要转发到 `https://www.superboxlink.com/api/wx/`，不能反代到本机端口。
@@ -17,9 +18,9 @@
 
 ## 一次性准备（公众号后台）
 
-1. **JS 接口安全域名**：`www.superboxlink.com`（已完成）、`wenlv.superboxlink.com`、`index.superboxlink.com`、`daily.superboxlink.com`。名额和每月修改次数有限，新域名最好一次加完。每个域名的根目录都要能访问到后台给的校验文件 `MP_verify_*.txt`：
+1. **JS 接口安全域名**：`www.superboxlink.com`（已完成）、`wenlv.superboxlink.com`、`index.superboxlink.com`、`daily.superboxlink.com`、`device.superboxlink.com`。最多 5 个，现在正好用满；每月修改次数也有限。每个域名的根目录都要能访问到后台给的校验文件 `MP_verify_*.txt`：
    - 校验文件一个公众号只有一个，所有域名用同一个：`MP_verify_yWhUQwSn5y9IwEDY.txt`（已在集团站根目录）。
-   - 集团站、文旅站：手动传到站点根目录，两个仓库的部署脚本都已设置不会删除它。
+   - 集团站、文旅站、设备站：手动传到站点根目录，三个仓库的部署脚本都已设置不会删除它。
    - 派对站：放在服务器 `/www/ace.c/index-web/` 根目录（git 未跟踪文件，`git pull` 不受影响）。
    - AI 指挥官站：放进 index-ai-manger 仓库的 `public/`，重新构建镜像后生效。
 2. **IP 白名单**：「设置与开发 → 基本配置 → IP 白名单」加上这台服务器的出口 IP `101.133.129.237`（已生效）。不加的话取 token 会报 `40164`。
@@ -47,8 +48,8 @@ docker logs jiheshi-wx                         # 启动时打印“允许域名�
 
 ## nginx 反向代理
 
-www 和 wenlv（同一台服务器）已配置：放在宝塔站点的扩展目录里，不改主配置，宝塔改站点设置时也不会被覆盖：
-`/www/server/panel/vhost/nginx/extension/www.superboxlink.com/wx-share.conf`、`…/extension/wenlv.superboxlink.com/wx-share.conf`，内容：
+www、wenlv、device（同一台服务器）已配置：放在宝塔站点的扩展目录里，不改主配置，宝塔改站点设置时也不会被覆盖：
+`/www/server/panel/vhost/nginx/extension/www.superboxlink.com/wx-share.conf`、`…/extension/wenlv.superboxlink.com/wx-share.conf`、`…/extension/device.superboxlink.com/wx-share.conf`，内容：
 
 ```nginx
 location ^~ /api/wx/ {
@@ -65,6 +66,7 @@ curl -s 'https://www.superboxlink.com/api/wx/sign?url=https%3A%2F%2Fwww.superbox
 curl -s 'https://wenlv.superboxlink.com/api/wx/sign?url=https%3A%2F%2Fwenlv.superboxlink.com%2F'
 curl -s 'https://index.superboxlink.com/api/wx/sign?url=https%3A%2F%2Findex.superboxlink.com%2F'
 curl -s 'https://daily.superboxlink.com/api/wx/sign?url=https%3A%2F%2Fdaily.superboxlink.com%2F'
+curl -s 'https://device.superboxlink.com/api/wx/sign?url=https%3A%2F%2Fdevice.superboxlink.com%2F'
 # 返回 {"appId":"wx…","timestamp":…,"nonceStr":"…","signature":"…"} 即正常
 ```
 

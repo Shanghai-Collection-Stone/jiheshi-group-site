@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>集合石集团官网</title>
-<!-- 分享卡片（微信/QQ/微博等抓取用）：图片必须是 https 绝对地址；改了之后微信会缓存旧卡片，测试时在链接后加 ?v=2 之类的参数 -->
+<!-- 分享卡片：og 标签给 QQ、微博、飞书等平台抓取链接预览用（微信不读，微信里的卡片由页尾脚本定制）；图片必须是 https 绝对地址 -->
 <meta name="description" content="见证您生命中的美好时刻。以线下娱乐为根基、内容创意为核心、科技为驱动力的综合性娱乐产业集团，旗下集合石乐园、沉浸式文旅、AI 科技与创意装置。">
 <link rel="canonical" href="https://www.superboxlink.com/">
 <meta property="og:type" content="website">
@@ -595,7 +595,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer
 
 <script>
 /* 微信内自定义分享（JS-SDK）：只在微信里运行。签名来自服务器上的 /api/wx/sign，部署见 server/README.md。
-   分享文案只改 SHARE；<head> 里的 og:/description 是给粘贴链接这类不执行 JS 的场景用的，最好同步改。
+   分享文案只改 SHARE；<head> 里的 og:/description 给 QQ、微博等平台的链接预览用（微信不读），最好同步改。
+   注意：只有从公众号菜单/文章、扫码或别人转发的卡片打开本页，转发出去才是卡片；从聊天里的文字链接打开的，微信会降级成链接。
    排查：在微信里打开 ?wxdebug=1，会弹出每一步的结果。 */
 (function(){
   if(!/MicroMessenger/i.test(navigator.userAgent))return;

@@ -6,7 +6,8 @@
 //   WX_APP_ID / WX_APP_SECRET  公众号 AppID / AppSecret（必填；只放服务器，不进仓库）
 //   PORT                       监听端口，默认 3901
 //   ALLOWED_HOSTS              允许签名的页面域名，逗号分隔，默认 www.superboxlink.com,superboxlink.com,
-//                              wenlv.superboxlink.com,index.superboxlink.com,daily.superboxlink.com
+//                              wenlv.superboxlink.com,index.superboxlink.com,daily.superboxlink.com,
+//                              device.superboxlink.com
 //                              （新站点接入要加在这里，并加进公众号 JS 接口安全域名）
 //
 // 接口：
@@ -29,7 +30,7 @@ if (!APP_ID || !APP_SECRET) {
 }
 const PORT = Number(process.env.PORT || 3901);
 const HOST = process.env.HOST || '127.0.0.1';
-const ALLOWED = new Set((process.env.ALLOWED_HOSTS || 'www.superboxlink.com,superboxlink.com,wenlv.superboxlink.com,index.superboxlink.com,daily.superboxlink.com')
+const ALLOWED = new Set((process.env.ALLOWED_HOSTS || 'www.superboxlink.com,superboxlink.com,wenlv.superboxlink.com,index.superboxlink.com,daily.superboxlink.com,device.superboxlink.com')
   .split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 const API = process.env.WX_API_BASE || 'https://api.weixin.qq.com'; // 只在本地测试时改
 

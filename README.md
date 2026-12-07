@@ -10,7 +10,7 @@
 ## 微信分享卡片
 
 - 在微信聊天里直接发网址：对方看到的只是一条文字链接，微信不读 og 标签。`<head>` 里的 description / og 标签和 `img/share.jpg` 是给 QQ、微博、飞书等平台预览用的。
-- 在微信里点「…」分享：用 JS-SDK 定制，需要服务器上的签名服务 `server/wx-share-sign.mjs`。它不随站点同步，要单独部署一次，见 [server/README.md](server/README.md)。文旅站（jiheshi-wenlv-site）和 AI 指挥官站（index-ai-manger）也共用这个服务。
+- 在微信里点「…」分享：用 JS-SDK 定制，需要服务器上的签名服务 `server/wx-share-sign.mjs`。它不随站点同步，要单独部署一次，见 [server/README.md](server/README.md)。文旅站（jiheshi-wenlv-site）、AI 指挥官站（index-ai-manger）、派对站（index-web）、设备站（company-index）也共用这个服务。
 - 能出卡片的前提：网页要从公众号菜单或文章、扫二维码、别人转发来的卡片打开，再点「…」转发。从聊天里点文字链接打开的网页，转发出去会被微信降级成一条链接，接口都返回 ok 也一样；电脑版微信不支持定制分享。所以要推广的链接放进服务号菜单，或印成二维码。
 - 改分享文案：改 `index.html` 末尾脚本里的 `SHARE`，`<head>` 里的 og 标签最好同步改。
 
