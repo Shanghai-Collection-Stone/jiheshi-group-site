@@ -12,3 +12,6 @@
 .vscode/
 .idea/
 .nojekyll
+# 微信分享签名服务：单独部署在网站目录之外，不能出现在网站根目录里
+server/
+wx.env

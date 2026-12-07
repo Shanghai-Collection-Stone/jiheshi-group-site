@@ -592,5 +592,44 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer
   });
 })();
 </script>
+
+<script>
+/* 微信内自定义分享（JS-SDK）：只在微信里运行。签名来自服务器上的 /api/wx/sign，部署见 server/README.md。
+   分享文案只改 SHARE；<head> 里的 og:/description 是给粘贴链接这类不执行 JS 的场景用的，最好同步改。
+   排查：在微信里打开 ?wxdebug=1，会弹出每一步的结果。 */
+(function(){
+  if(!/MicroMessenger/i.test(navigator.userAgent))return;
+  var SHARE={
+    title:'集合石集团官网',                                   // 分享给朋友：标题
+    desc:'见证您生命中的美好时刻。以线下娱乐为根基、内容创意为核心、科技为驱动力的综合性娱乐产业集团，旗下集合石乐园、沉浸式文旅、AI 科技与创意装置。', // 分享给朋友：描述
+    timeline:'集合石集团｜见证您生命中的美好时刻',             // 分享到朋友圈：只显示这一行标题
+    img:'https://www.superboxlink.com/img/share.jpg',         // 缩略图：https 绝对地址
+    base:'https://www.superboxlink.com/'                      // 分享出去的链接，必须在 JS 接口安全域名下
+  };
+  var debug=/[?&]wxdebug=1(&|$)/.test(location.search);
+  function fail(msg){if(debug)alert('[微信分享] '+msg);else if(window.console)console.warn('[微信分享]',msg)}
+  // 分享链接带上当前所在的栏目（如 #park），朋友打开直接到那一节
+  function link(){var h=location.hash;return SHARE.base+(h&&h!=='#home'?h:'')}
+  function apply(){
+    var l=link();
+    wx.updateAppMessageShareData({title:SHARE.title,desc:SHARE.desc,link:l,imgUrl:SHARE.img});
+    wx.updateTimelineShareData({title:SHARE.timeline,link:l,imgUrl:SHARE.img});
+  }
+  var s=document.createElement('script');
+  s.src='https://res.wx.qq.com/open/js/jweixin-1.6.0.js';
+  s.onerror=function(){fail('JS-SDK 加载失败')};
+  s.onload=function(){
+    fetch('/api/wx/sign?url='+encodeURIComponent(location.href.split('#')[0]),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('签名接口返回 '+r.status);return r.json()})
+      .then(function(c){
+        wx.config({debug:debug,appId:c.appId,timestamp:c.timestamp,nonceStr:c.nonceStr,signature:c.signature,jsApiList:['updateAppMessageShareData','updateTimelineShareData']});
+        wx.ready(function(){apply();window.addEventListener('hashchange',apply)});
+        wx.error(function(e){fail('config 失败：'+(e&&e.errMsg))});
+      })
+      .catch(function(e){fail(e.message||e)});
+  };
+  document.head.appendChild(s);
+})();
+</script>
 </body>
 </html>
