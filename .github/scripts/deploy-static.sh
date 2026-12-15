@@ -27,6 +27,7 @@ fi
 
 # --checksum 且不带 -t：内容没变的文件连 mtime 都不动，浏览器缓存 / ETag 不会因为每次部署失效。
 # P 规则保护宝塔放在站点根目录的文件：.user.ini 带 chattr +i 删不掉、.well-known 是 SSL 续期用的。
+# MP_verify_*.txt 是微信公众号「JS 接口安全域名」的校验文件，手动传到站点根目录，不能被 --delete 删掉。
 # --delay-updates 让改动的文件在最后一起换上，减少访客看到新旧混合页面的窗口。
 rsync -rlpog --checksum --delete --delay-updates \
   --chown="$SITE_OWNER" --chmod=D755,F644 \
@@ -34,6 +35,7 @@ rsync -rlpog --checksum --delete --delay-updates \
   --filter='P /.htaccess' \
   --filter='P /.well-known/' \
   --filter='P /404.html' \
+  --filter='P /MP_verify_*.txt' \
   --exclude-from=.deployignore \
   --itemize-changes \
   ./ "$SITE_DIR/"

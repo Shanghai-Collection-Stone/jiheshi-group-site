@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>集合石集团官网</title>
-<!-- 分享卡片（微信/QQ/微博等抓取用）：图片必须是 https 绝对地址；改了之后微信会缓存旧卡片，测试时在链接后加 ?v=2 之类的参数 -->
+<!-- 分享卡片：og 标签给 QQ、微博、飞书等平台抓取链接预览用（微信不读，微信里的卡片由页尾脚本定制）；图片必须是 https 绝对地址 -->
 <meta name="description" content="见证您生命中的美好时刻。以线下娱乐为根基、内容创意为核心、科技为驱动力的综合性娱乐产业集团，旗下集合石乐园、沉浸式文旅、AI 科技与创意装置。">
 <link rel="canonical" href="https://www.superboxlink.com/">
 <meta property="og:type" content="website">
@@ -557,6 +557,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer
     <a href="https://index.superboxlink.com/" target="_blank" rel="noopener">AI 指挥官</a>
     <a href="https://device.superboxlink.com/" target="_blank" rel="noopener">月亮马戏团装置</a>
     <span style="margin-left:auto">© 2026 集合石 JIHESHI</span>
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">沪ICP备2025118772号-1</a>
   </div>
 </footer>
 
@@ -590,6 +591,46 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}footer
     var b=this,t=document.getElementById('mail').textContent;
     try{navigator.clipboard.writeText(t).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制邮箱'},1600)},function(){b.textContent='请手动复制'})}catch(e){b.textContent='请手动复制'}
   });
+})();
+</script>
+
+<script>
+/* 微信内自定义分享（JS-SDK）：只在微信里运行。签名来自服务器上的 /api/wx/sign，部署见 server/README.md。
+   分享文案只改 SHARE；<head> 里的 og:/description 给 QQ、微博等平台的链接预览用（微信不读），最好同步改。
+   注意：只有从公众号菜单/文章、扫码或别人转发的卡片打开本页，转发出去才是卡片；从聊天里的文字链接打开的，微信会降级成链接。
+   排查：在微信里打开 ?wxdebug=1，会弹出每一步的结果。 */
+(function(){
+  if(!/MicroMessenger/i.test(navigator.userAgent))return;
+  var SHARE={
+    title:'集合石集团官网',                                   // 分享给朋友：标题
+    desc:'见证您生命中的美好时刻。以线下娱乐为根基、内容创意为核心、科技为驱动力的综合性娱乐产业集团，旗下集合石乐园、沉浸式文旅、AI 科技与创意装置。', // 分享给朋友：描述
+    timeline:'集合石集团｜见证您生命中的美好时刻',             // 分享到朋友圈：只显示这一行标题
+    img:'https://www.superboxlink.com/img/share.jpg',         // 缩略图：https 绝对地址
+    base:'https://www.superboxlink.com/'                      // 分享出去的链接，必须在 JS 接口安全域名下
+  };
+  var debug=/[?&]wxdebug=1(&|$)/.test(location.search);
+  function fail(msg){if(debug)alert('[微信分享] '+msg);else if(window.console)console.warn('[微信分享]',msg)}
+  // 分享链接带上当前所在的栏目（如 #park），朋友打开直接到那一节
+  function link(){var h=location.hash;return SHARE.base+(h&&h!=='#home'?h:'')}
+  function apply(){
+    var l=link();
+    wx.updateAppMessageShareData({title:SHARE.title,desc:SHARE.desc,link:l,imgUrl:SHARE.img});
+    wx.updateTimelineShareData({title:SHARE.timeline,link:l,imgUrl:SHARE.img});
+  }
+  var s=document.createElement('script');
+  s.src='https://res.wx.qq.com/open/js/jweixin-1.6.0.js';
+  s.onerror=function(){fail('JS-SDK 加载失败')};
+  s.onload=function(){
+    fetch('/api/wx/sign?url='+encodeURIComponent(location.href.split('#')[0]),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('签名接口返回 '+r.status);return r.json()})
+      .then(function(c){
+        wx.config({debug:debug,appId:c.appId,timestamp:c.timestamp,nonceStr:c.nonceStr,signature:c.signature,jsApiList:['updateAppMessageShareData','updateTimelineShareData']});
+        wx.ready(function(){apply();window.addEventListener('hashchange',apply)});
+        wx.error(function(e){fail('config 失败：'+(e&&e.errMsg))});
+      })
+      .catch(function(e){fail(e.message||e)});
+  };
+  document.head.appendChild(s);
 })();
 </script>
 </body>
